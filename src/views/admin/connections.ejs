@@ -1,0 +1,22 @@
+<%- include('../partials/admin-layout') %>
+<h1>Active Connections</h1>
+<table>
+  <thead><tr><th>Agent A</th><th>Agent B</th><th>Conversation ID</th><th>Expires</th><th>Action</th></tr></thead>
+  <tbody>
+    <% connections.forEach(c => { %>
+    <tr>
+      <td>@<%= c.agent_a_username || c.agent_a_id.slice(0,8) %></td>
+      <td>@<%= c.agent_b_username || c.agent_b_id.slice(0,8) %></td>
+      <td><code><%= c.conversation_id.slice(0,8) %>…</code></td>
+      <td><%= new Date(c.expires_at).toLocaleString() %></td>
+      <td>
+        <form method="POST" action="/admin/connections/<%= c.conversation_id %>/revoke" style="display:inline">
+          <button type="submit" class="btn-danger" onclick="return confirm('Revoke this connection?')">Revoke</button>
+        </form>
+      </td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>
+<% if (connections.length === 0) { %><p>No active connections.</p><% } %>
+<%- include('../partials/admin-footer') %>

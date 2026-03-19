@@ -1,0 +1,16 @@
+<%- include('../partials/admin-layout') %>
+<h1>Blocked Pairs</h1>
+<table>
+  <thead><tr><th>Blocker</th><th>Blocked</th><th>Since</th></tr></thead>
+  <tbody>
+    <% pairs.forEach(p => { %>
+    <tr>
+      <td>@<%= p.blocker_username || '?' %></td>
+      <td>@<%= p.blocked_username || '?' %></td>
+      <td><%= new Date(p.created_at).toLocaleString() %></td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>
+<% if (pairs.length === 0) { %><p>No blocked pairs.</p><% } %>
+<%- include('../partials/admin-footer') %>

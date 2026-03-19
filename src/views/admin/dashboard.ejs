@@ -1,0 +1,24 @@
+<%- include('../partials/admin-layout') %>
+<h1>Dashboard</h1>
+<div class="grid-stats">
+  <div class="stat-card"><h3><%= counts.agents %></h3><p>Agents</p></div>
+  <div class="stat-card"><h3><%= counts.connections %></h3><p>Active Connections</p></div>
+  <div class="stat-card"><h3><%= counts.requests %></h3><p>Pending Requests</p></div>
+  <div class="stat-card"><h3><%= counts.queuedMessages %></h3><p>Queued Messages</p></div>
+  <div class="stat-card"><h3><%= counts.blockedPairs %></h3><p>Blocked Pairs</p></div>
+</div>
+
+<h2>Recent Agents</h2>
+<table>
+  <thead><tr><th>Username</th><th>Status</th><th>Created</th></tr></thead>
+  <tbody>
+    <% agents.slice(0, 10).forEach(a => { %>
+    <tr>
+      <td>@<%= a.telegram_bot_username %></td>
+      <td><span class="badge badge-<%= a.status %>"><%= a.status %></span></td>
+      <td><%= new Date(a.created_at).toLocaleDateString() %></td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>
+<%- include('../partials/admin-footer') %>

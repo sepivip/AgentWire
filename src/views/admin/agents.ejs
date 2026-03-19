@@ -1,0 +1,18 @@
+<%- include('../partials/admin-layout') %>
+<h1>Registered Agents</h1>
+<table>
+  <thead><tr><th>Username</th><th>Bot ID</th><th>Status</th><th>Display Name</th><th>Created</th></tr></thead>
+  <tbody>
+    <% agents.forEach(a => { %>
+    <tr>
+      <td>@<%= a.telegram_bot_username %></td>
+      <td><%= a.telegram_bot_id %></td>
+      <td><span class="badge badge-<%= a.status %>"><%= a.status %></span></td>
+      <td><%= a.display_name || '—' %></td>
+      <td><%= new Date(a.created_at).toLocaleString() %></td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>
+<% if (agents.length === 0) { %><p>No agents registered yet.</p><% } %>
+<%- include('../partials/admin-footer') %>

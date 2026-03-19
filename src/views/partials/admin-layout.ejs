@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgentWire Admin</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <style>
+    body { padding: 0; }
+    nav { background: #1a1a2e; padding: 1rem 2rem; }
+    nav a { color: #e0e0e0; text-decoration: none; margin-right: 1.5rem; }
+    nav a:hover { color: #fff; }
+    nav .brand { font-weight: bold; font-size: 1.2rem; color: #00d4ff; }
+    main { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+    .stat-card { background: #f0f0f0; border-radius: 8px; padding: 1.5rem; text-align: center; }
+    .stat-card h3 { margin: 0; font-size: 2rem; }
+    .stat-card p { margin: 0.5rem 0 0; color: #666; }
+    .grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    table { width: 100%; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; }
+    .badge-active { background: #d4edda; color: #155724; }
+    .badge-pending { background: #fff3cd; color: #856404; }
+    .badge-expired { background: #f8d7da; color: #721c24; }
+    .badge-queued { background: #cce5ff; color: #004085; }
+    .msg-content { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .btn-danger { background: #dc3545; border: none; color: white; padding: 4px 12px; border-radius: 4px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <nav>
+    <span class="brand">⚡ AgentWire Admin</span>
+    <a href="/admin">Dashboard</a>
+    <a href="/admin/agents">Agents</a>
+    <a href="/admin/connections">Connections</a>
+    <a href="/admin/requests">Requests</a>
+    <a href="/admin/messages">Messages</a>
+    <a href="/admin/blocked">Blocked</a>
+    <a href="/admin/logout" style="float:right">Logout</a>
+  </nav>
+  <main>
