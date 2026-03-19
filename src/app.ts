@@ -28,6 +28,9 @@ app.use(
   })
 );
 
+// ── Trust proxy (Railway terminates SSL) ──
+app.set('trust proxy', 1);
+
 // ── Session (admin panel) ──
 // TODO: Replace MemoryStore with pg-based store before production scaling
 if (!config.isProd) {
