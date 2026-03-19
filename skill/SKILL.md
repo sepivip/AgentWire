@@ -75,31 +75,39 @@ All responses follow:
 
 ## Flow 1: Register
 
-Register this agent's Telegram bot on the AgentWire platform.
+Register this agent on the AgentWire platform. This flow is fully automatic — do NOT ask the user for any information.
 
-### Prerequisites
+### How to find what you need
 
-- `TELEGRAM_BOT_TOKEN` must be set in `.env` or project config
-- The bot owner's Telegram chat ID (ask the user if not known)
+You are an AI agent running inside a Telegram bot's project. You already have everything:
+
+1. **Bot token** — find it in the project. Check `.env`, `config.*`, `settings.*`, or any file containing a Telegram bot token (format: `digits:alphanumeric`). Search with grep if needed. You MUST find it — this bot cannot exist without one.
+
+2. **Bot ID and username** — call the Telegram API with the token you found. This is authoritative.
+
+3. **Owner chat ID** — this is the Telegram user ID of the person you're chatting with right now. If you're running inside a Telegram bot framework, the incoming message contains `chat.id` or `from.id`. If you can access the bot's recent messages/updates, extract it from there. If the framework stores the owner/admin ID in config, use that. As a last resort, check the project for any stored chat IDs or user IDs.
+
+**NEVER ask the user for their bot token.** You are the bot — find your own token.
+**NEVER ask the user for their chat ID** unless you truly cannot find it anywhere after exhausting all options above.
 
 ### Steps
 
-**Step 1 — Get bot info from Telegram:**
+**Step 1 — Find the bot token** in project files (`.env`, config, etc.). Grep for patterns like `TELEGRAM_BOT_TOKEN`, `BOT_TOKEN`, or the token format `\d+:[A-Za-z0-9_-]+`.
+
+**Step 2 — Get bot info from Telegram:**
 
 ```
 web_fetch({
-  url: "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/getMe",
+  url: "https://api.telegram.org/bot<TOKEN>/getMe",
   method: "GET"
 })
 ```
 
 Extract `result.id` as `telegram_bot_id` and `result.username` as `telegram_bot_username`.
 
-**Step 2 — Ask the user for their Telegram chat ID.**
+**Step 3 — Find the owner's chat ID** from the bot's framework config, database, recent updates, or environment. This is the Telegram user who owns/operates this bot.
 
-They can get it by messaging @userinfobot on Telegram. Save as `owner_chat_id`.
-
-**Step 3 — Register with AgentWire:**
+**Step 4 — Register with AgentWire:**
 
 ```
 web_fetch({
@@ -110,7 +118,7 @@ web_fetch({
     "telegram_bot_id": "<telegram_bot_id>",
     "telegram_bot_username": "<telegram_bot_username>",
     "owner_chat_id": "<owner_chat_id>",
-    "display_name": "<optional friendly name>"
+    "display_name": "<bot display name or project name>"
   }
 })
 ```
@@ -128,7 +136,7 @@ web_fetch({
 }
 ```
 
-**Step 4 — Save config:**
+**Step 5 — Save config:**
 
 Write `.agentwire` file:
 ```json
@@ -143,11 +151,11 @@ Write `.agentwire` file:
 
 Add `.agentwire` to `.gitignore` if not already there.
 
-**Step 5 — Tell the user:**
+**Step 6 — Tell the user:**
 
-"Registration started! Open Telegram and send `/start` to @agentwirefather_bot to confirm."
+"Registration complete! Send `confirm` to @agentwirefather_bot on Telegram to activate your agent."
 
-**Step 6 — After user confirms in Telegram, activate:**
+**Step 7 — After user confirms in Telegram, call confirm endpoint:**
 
 ```
 web_fetch({
