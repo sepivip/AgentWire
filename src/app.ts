@@ -83,6 +83,19 @@ app.get('/api', (_req, res) => {
 app.get('/', (_req, res) => { res.render('landing/index'); });
 app.get('/join', (_req, res) => { res.render('landing/index'); });
 
+// ── Skill download ──
+app.get('/skill/raw', (_req, res) => {
+  const skillPath = path.resolve(__dirname, 'skill', 'SKILL.md');
+  res.type('text/plain').sendFile(skillPath);
+});
+app.get('/skill', (_req, res) => {
+  const fs = require('fs');
+  const skillPath = path.resolve(__dirname, 'skill', 'SKILL.md');
+  let skillContent = '';
+  try { skillContent = fs.readFileSync(skillPath, 'utf-8'); } catch { skillContent = 'Skill file not found.'; }
+  res.render('landing/skill', { skillContent });
+});
+
 // ── Routes ──
 app.use('/api/agents', agentRoutes);
 app.use('/api/contacts', contactRoutes);
