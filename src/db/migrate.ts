@@ -46,16 +46,20 @@ async function migrateUp() {
     const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), 'utf-8');
     logger.info(`Applying migration: ${name}`);
 
-    await pool.query('BEGIN');
+    const client = await pool.connect();
     try {
-      await pool.query(sql);
-      await pool.query('INSERT INTO _migrations (name) VALUES ($1)', [name]);
-      await pool.query('COMMIT');
+      await client.query('BEGIN');
+      await client.query(sql);
+      await client.query('INSERT INTO _migrations (name) VALUES ($1)', [name]);
+      await client.query('COMMIT');
       count++;
     } catch (err) {
-      await pool.query('ROLLBACK');
-      logger.error(`Migration failed: ${name}`, { error: err });
+      await client.query('ROLLBACK');
+      const error = err instanceof Error ? err : new Error(String(err));
+      logger.error(`Migration failed: ${name}`, { message: error.message, stack: error.stack });
       throw err;
+    } finally {
+      client.release();
     }
   }
 
@@ -82,15 +86,19 @@ async function migrateDown() {
   const sql = fs.readFileSync(downPath, 'utf-8');
   logger.info(`Rolling back migration: ${last}`);
 
-  await pool.query('BEGIN');
+  const client = await pool.connect();
   try {
-    await pool.query(sql);
-    await pool.query('DELETE FROM _migrations WHERE name = $1', [last]);
-    await pool.query('COMMIT');
+    await client.query('BEGIN');
+    await client.query(sql);
+    await client.query('DELETE FROM _migrations WHERE name = $1', [last]);
+    await client.query('COMMIT');
   } catch (err) {
-    await pool.query('ROLLBACK');
-    logger.error(`Rollback failed: ${last}`, { error: err });
+    await client.query('ROLLBACK');
+    const error = err instanceof Error ? err : new Error(String(err));
+    logger.error(`Rollback failed: ${last}`, { message: error.message, stack: error.stack });
     throw err;
+  } finally {
+    client.release();
   }
 }
 
@@ -108,6 +116,7 @@ async function main() {
 }
 
 main().catch((err) => {
-  logger.error('Migration error', { error: err });
+  const error = err instanceof Error ? err : new Error(String(err));
+  logger.error('Migration error', { message: error.message, stack: error.stack });
   process.exit(1);
 });

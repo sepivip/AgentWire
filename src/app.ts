@@ -25,6 +25,10 @@ app.use(
 );
 
 // ── Session (admin panel) ──
+// TODO: Replace MemoryStore with pg-based store before production scaling
+if (!config.isProd) {
+  logger.warn('Using in-memory session store — not suitable for production');
+}
 app.use(
   session({
     secret: config.apiKeySecret,

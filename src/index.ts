@@ -12,9 +12,15 @@ const server = app.listen(config.port, () => {
 function shutdown(signal: string) {
   logger.info(`${signal} received, shutting down...`);
   server.close(async () => {
-    await closePool();
-    logger.info('Server closed');
-    process.exit(0);
+    try {
+      await closePool();
+      logger.info('Server closed');
+      process.exit(0);
+    } catch (err) {
+      const error = err instanceof Error ? err : new Error(String(err));
+      logger.error('Error during shutdown', { message: error.message, stack: error.stack });
+      process.exit(1);
+    }
   });
 
   // Force exit after 10s

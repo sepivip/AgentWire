@@ -13,6 +13,7 @@ async function seed() {
 }
 
 seed().catch((err) => {
-  logger.error('Seed error', { error: err });
+  const error = err instanceof Error ? err : new Error(String(err));
+  logger.error('Seed error', { message: error.message, stack: error.stack });
   process.exit(1);
 });

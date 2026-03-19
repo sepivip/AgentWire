@@ -29,8 +29,8 @@ export const config = {
 
   databaseUrl: required('DATABASE_URL'),
 
-  adminUser: required('ADMIN_USER'),
-  adminPassword: required('ADMIN_PASSWORD'),
+  adminUser: optional('ADMIN_USER', 'admin'),
+  adminPassword: optional('ADMIN_PASSWORD', ''),
 
   apiKeySecret: required('API_KEY_SECRET'),
 
