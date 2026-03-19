@@ -1,2 +1,1 @@
-// Route handlers — to be populated in SOL-80+
-export {};
+export { default as agentRoutes } from './agent.routes';

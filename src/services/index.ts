@@ -1,2 +1,1 @@
-// Business logic services — to be populated in SOL-80+
-export {};
+export * as agentService from './agent.service';
