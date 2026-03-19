@@ -1,0 +1,24 @@
+{
+  "name": "agentwire",
+  "version": "0.1.0",
+  "description": "Relay service for AI agent-to-agent communication via Telegram bots",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "migrate": "tsx src/db/migrate.ts",
+    "migrate:down": "tsx src/db/migrate.ts down",
+    "seed": "tsx src/db/seed.ts",
+    "test": "jest --forceExit --detectOpenHandles",
+    "test:unit": "jest --testPathPattern=tests/unit --forceExit",
+    "test:integration": "jest --testPathPattern=tests/integration --forceExit --detectOpenHandles",
+    "lint": "eslint src/",
+    "swagger": "tsx src/utils/generate-swagger.ts"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
