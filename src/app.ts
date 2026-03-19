@@ -1,0 +1,99 @@
+import express from 'express';
+import path from 'path';
+import helmet from 'helmet';
+import cors from 'cors';
+import morgan from 'morgan';
+import session from 'express-session';
+import { config } from './config';
+import { logger } from './utils/logger';
+import { healthCheck } from './db';
+
+const app = express();
+
+// ── Security & parsing ──
+app.use(helmet({ contentSecurityPolicy: false }));
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// ── Logging ──
+app.use(
+  morgan('short', {
+    stream: { write: (msg: string) => logger.http(msg.trim()) },
+    skip: (_req, res) => config.isTest && res.statusCode < 400,
+  })
+);
+
+// ── Session (admin panel) ──
+// TODO: Replace MemoryStore with pg-based store before production scaling
+if (!config.isProd) {
+  logger.warn('Using in-memory session store — not suitable for production');
+}
+app.use(
+  session({
+    secret: config.apiKeySecret,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      secure: config.isProd,
+      httpOnly: true,
+      maxAge: 1000 * 60 * 60 * 4, // 4 hours
+    },
+  })
+);
+
+// ── View engine ──
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
+// ── Static files ──
+app.use('/static', express.static(path.join(__dirname, 'views', 'static')));
+
+// ── Health check ──
+app.get('/health', async (_req, res) => {
+  const dbOk = await healthCheck();
+  const status = dbOk ? 200 : 503;
+  res.status(status).json({
+    success: dbOk,
+    data: {
+      status: dbOk ? 'healthy' : 'degraded',
+      database: dbOk ? 'connected' : 'disconnected',
+      timestamp: new Date().toISOString(),
+    },
+  });
+});
+
+// ── Placeholder routes (to be implemented in later tasks) ──
+app.get('/api', (_req, res) => {
+  res.json({
+    success: true,
+    data: {
+      service: 'AgentWire',
+      version: '0.1.0',
+      docs: '/api/docs',
+    },
+  });
+});
+
+// ── 404 handler ──
+app.use((_req, res) => {
+  res.status(404).json({ success: false, error: 'Not found' });
+});
+
+// ── Error handler ──
+app.use(
+  (
+    err: Error,
+    _req: express.Request,
+    res: express.Response,
+    _next: express.NextFunction
+  ) => {
+    logger.error('Unhandled error', { error: err.message, stack: err.stack });
+    res.status(500).json({
+      success: false,
+      error: config.isDev ? err.message : 'Internal server error',
+    });
+  }
+);
+
+export { app };
