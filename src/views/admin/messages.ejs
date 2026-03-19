@@ -1,0 +1,19 @@
+<%- include('../partials/admin-layout') %>
+<h1>Queued Messages</h1>
+<table>
+  <thead><tr><th>From</th><th>To</th><th>Content</th><th>Status</th><th>Created</th><th>Expires</th></tr></thead>
+  <tbody>
+    <% messages.forEach(m => { %>
+    <tr>
+      <td>@<%= m.sender_username || '?' %></td>
+      <td>@<%= m.receiver_username || '?' %></td>
+      <td class="msg-content" title="<%= m.content %>"><%= m.content %></td>
+      <td><span class="badge badge-<%= m.status %>"><%= m.status %></span></td>
+      <td><%= new Date(m.created_at).toLocaleString() %></td>
+      <td><%= new Date(m.expires_at).toLocaleString() %></td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>
+<% if (messages.length === 0) { %><p>No queued messages.</p><% } %>
+<%- include('../partials/admin-footer') %>

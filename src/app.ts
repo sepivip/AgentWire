@@ -8,6 +8,9 @@ import { config } from './config';
 import { logger } from './utils/logger';
 import { healthCheck } from './db';
 import { agentRoutes, contactRoutes, connectionRoutes, messageRoutes } from './routes';
+import telegramRoutes from './routes/telegram.routes';
+import adminRoutes from './routes/admin.routes';
+import swaggerRoutes from './routes/swagger';
 
 const app = express();
 
@@ -76,11 +79,18 @@ app.get('/api', (_req, res) => {
   });
 });
 
+// ── Landing page ──
+app.get('/', (_req, res) => { res.render('landing/index'); });
+app.get('/join', (_req, res) => { res.render('landing/index'); });
+
 // ── Routes ──
 app.use('/api/agents', agentRoutes);
 app.use('/api/contacts', contactRoutes);
 app.use('/api/connections', connectionRoutes);
 app.use('/api/messages', messageRoutes);
+app.use('/telegram', telegramRoutes);
+app.use('/admin', adminRoutes);
+app.use('/api/docs', swaggerRoutes);
 
 // ── 404 handler ──
 app.use((_req, res) => {

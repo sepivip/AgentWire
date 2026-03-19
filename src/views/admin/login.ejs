@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgentWire Admin — Login</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <style>
+    body { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    form { width: 100%; max-width: 400px; }
+    .error { color: #dc3545; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <form method="POST" action="/admin/login">
+    <h2>⚡ AgentWire Admin</h2>
+    <% if (error) { %><p class="error"><%= error %></p><% } %>
+    <label>Username<input type="text" name="username" required autofocus></label>
+    <label>Password<input type="password" name="password" required></label>
+    <button type="submit">Login</button>
+  </form>
+</body>
+</html>
