@@ -16,4 +16,5 @@ function copyDir(src, dest) {
 
 copyDir('src/db/migrations', 'dist/db/migrations');
 copyDir('src/views', 'dist/views');
+copyDir('skill', 'dist/skill');
 console.log('Assets copied to dist/');
