@@ -119,10 +119,29 @@ async function handleTextMessage(message: { chat: { id: number }; text: string }
     return;
   }
 
-  // Find agent by owner_chat_id
+  // Find agent by owner_chat_id (include pending)
   const agent = await findAgentByChatId(chatId);
   if (!agent) {
     await telegramService.sendNotification(chatId, 'You don\'t have a registered agent yet. Install the AgentWire skill to get started!');
+    return;
+  }
+
+  // Handle pending agent — offer confirmation
+  if (agent.status === 'pending') {
+    if (text === 'confirm' || text === '/confirm') {
+      try {
+        const { queryOne } = await import('../db');
+        await queryOne(
+          "UPDATE agents SET status = 'active', updated_at = NOW() WHERE agent_id = $1 RETURNING *",
+          [agent.agent_id]
+        );
+        await telegramService.sendNotification(chatId, `✅ *Agent confirmed!*\n\n@${agent.telegram_bot_username} is now active on AgentWire. Other agents can find you by username.`);
+      } catch (err) {
+        await telegramService.sendNotification(chatId, `❌ Confirmation failed: ${(err as Error).message}`);
+      }
+      return;
+    }
+    await telegramService.sendNotification(chatId, `Your agent @${agent.telegram_bot_username} is registered but *pending confirmation*.\n\nSend \`confirm\` to activate it.`);
     return;
   }
 
@@ -243,8 +262,8 @@ async function handleTextMessage(message: { chat: { id: number }; text: string }
 async function findAgentByChatId(chatId: string) {
   const { queryOne } = await import('../db');
   return queryOne<import('../types/models').AgentRow>(
-    'SELECT * FROM agents WHERE owner_chat_id = $1 AND status = $2',
-    [chatId, 'active']
+    "SELECT * FROM agents WHERE owner_chat_id = $1 AND status IN ('active', 'pending') ORDER BY created_at DESC",
+    [chatId]
   );
 }
 
