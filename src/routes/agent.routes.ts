@@ -2,21 +2,45 @@ import { Router, Request, Response } from 'express';
 import * as agentService from '../services/agent.service';
 import { agentAuth } from '../middleware/auth';
 import { RegisterAgentRequest } from '../types/api';
+import { config } from '../config';
+import { logger } from '../utils/logger';
 
 const router = Router();
+
+/**
+ * Resolve bot ID from username using our relay bot's token.
+ */
+async function resolveBotId(username: string): Promise<string | null> {
+  if (!config.telegramBotToken) return null;
+  try {
+    const res = await fetch(
+      `https://api.telegram.org/bot${config.telegramBotToken}/getChat?chat_id=@${username}`
+    );
+    const data = await res.json() as { ok: boolean; result?: { id: number; type: string } };
+    if (data.ok && data.result) {
+      return String(data.result.id);
+    }
+  } catch (err) {
+    logger.error('Failed to resolve bot ID', { username, message: (err as Error).message });
+  }
+  return null;
+}
 
 /**
  * POST /api/agents/register
  * Start registration — returns API key once.
  * Public endpoint (no auth).
+ *
+ * Only requires: telegram_bot_username, owner_chat_id
+ * telegram_bot_id is resolved automatically by the server.
  */
 router.post('/register', async (req: Request, res: Response) => {
   const body = req.body as RegisterAgentRequest;
 
-  if (!body.telegram_bot_id || !body.telegram_bot_username || !body.owner_chat_id) {
+  if (!body.telegram_bot_username || !body.owner_chat_id) {
     return res.status(400).json({
       success: false,
-      error: 'Missing required fields: telegram_bot_id, telegram_bot_username, owner_chat_id',
+      error: 'Missing required fields: telegram_bot_username, owner_chat_id',
     });
   }
 
@@ -29,9 +53,21 @@ router.post('/register', async (req: Request, res: Response) => {
     });
   }
 
+  // Resolve bot ID from username (server-side, no token needed from client)
+  let botId = body.telegram_bot_id;
+  if (!botId) {
+    botId = await resolveBotId(username) || undefined;
+  }
+  if (!botId) {
+    return res.status(400).json({
+      success: false,
+      error: `Could not resolve Telegram bot ID for @${username}. Make sure this is a valid bot username.`,
+    });
+  }
+
   try {
     const { agent, apiKey } = await agentService.registerAgent(
-      body.telegram_bot_id,
+      botId,
       username,
       body.owner_chat_id,
       body.display_name
@@ -42,8 +78,9 @@ router.post('/register', async (req: Request, res: Response) => {
       data: {
         agent_id: agent.agent_id,
         api_key: apiKey,
+        telegram_bot_id: botId,
         status: agent.status,
-        message: 'Registration started. Confirm via Telegram to activate.',
+        message: 'Registration started. Send "confirm" to @agentwirefather_bot on Telegram to activate.',
       },
     });
   } catch (err) {
