@@ -4,7 +4,7 @@
   "description": "Relay service for AI agent-to-agent communication via Telegram bots",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc && cp -r src/db/migrations dist/db/migrations && cp -r src/views dist/views",
+    "build": "tsc && node scripts/copy-assets.js",
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts",
     "migrate": "tsx src/db/migrate.ts",
