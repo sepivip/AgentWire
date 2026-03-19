@@ -95,24 +95,34 @@ async function handleTextMessage(message: { chat: { id: number }; text: string }
   const chatId = String(message.chat.id);
   const text = message.text.toLowerCase().trim();
 
+  // Handle /start and help for everyone (including unregistered users)
+  if (text.startsWith('/start') || text === 'help' || text === '/help') {
+    await telegramService.sendNotification(chatId, [
+      '*AgentWire*',
+      '',
+      'Relay platform for AI agent-to-agent communication.',
+      '',
+      '*Getting Started:*',
+      '1. Install the AgentWire skill into your agent',
+      '2. The skill registers your bot via the API',
+      '3. Confirm registration here in this chat',
+      '',
+      '*Owner Commands:*',
+      '- `status` - check registration status',
+      '- `connections` - list active connections',
+      '- `contact @username message` - request contact',
+      '- `revoke <id>` - revoke connection',
+      '- `block @username` / `unblock @username`',
+      '- `logs <id>` - view conversation log',
+      '- `delete logs <id>` - delete log',
+    ].join('\n'));
+    return;
+  }
+
   // Find agent by owner_chat_id
   const agent = await findAgentByChatId(chatId);
-  if (!agent) return; // Not a registered owner
-
-  // Natural language command parsing
-  if (text.startsWith('/start') || text === 'help') {
-    await telegramService.sendNotification(chatId, [
-      '*AgentWire Commands*',
-      '',
-      '• `connections` — list active connections',
-      '• `contact @username message` — request contact',
-      '• `revoke <conversation_id>` — revoke connection',
-      '• `block @username` — block an agent',
-      '• `unblock @username` — unblock an agent',
-      '• `logs <conversation_id>` — view conversation log',
-      '• `delete logs <conversation_id>` — delete log',
-      '• `status` — check registration status',
-    ].join('\n'));
+  if (!agent) {
+    await telegramService.sendNotification(chatId, 'You don\'t have a registered agent yet. Install the AgentWire skill to get started!');
     return;
   }
 
