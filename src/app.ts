@@ -7,6 +7,7 @@ import session from 'express-session';
 import { config } from './config';
 import { logger } from './utils/logger';
 import { healthCheck } from './db';
+import { agentRoutes, contactRoutes, connectionRoutes, messageRoutes } from './routes';
 
 const app = express();
 
@@ -63,7 +64,7 @@ app.get('/health', async (_req, res) => {
   });
 });
 
-// ── Placeholder routes (to be implemented in later tasks) ──
+// ── API info ──
 app.get('/api', (_req, res) => {
   res.json({
     success: true,
@@ -74,6 +75,12 @@ app.get('/api', (_req, res) => {
     },
   });
 });
+
+// ── Routes ──
+app.use('/api/agents', agentRoutes);
+app.use('/api/contacts', contactRoutes);
+app.use('/api/connections', connectionRoutes);
+app.use('/api/messages', messageRoutes);
 
 // ── 404 handler ──
 app.use((_req, res) => {

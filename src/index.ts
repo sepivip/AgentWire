@@ -2,10 +2,12 @@ import { app } from './app';
 import { config } from './config';
 import { logger } from './utils/logger';
 import { closePool } from './db';
+import { startScheduler, stopScheduler } from './jobs';
 
 const server = app.listen(config.port, () => {
   logger.info(`AgentWire running on port ${config.port} [${config.nodeEnv}]`);
   logger.info(`Health check: ${config.baseUrl}/health`);
+  if (!config.isTest) startScheduler();
 });
 
 // ── Graceful shutdown ──
@@ -13,6 +15,7 @@ function shutdown(signal: string) {
   logger.info(`${signal} received, shutting down...`);
   server.close(async () => {
     try {
+      stopScheduler();
       await closePool();
       logger.info('Server closed');
       process.exit(0);
