@@ -24,7 +24,12 @@ export async function agentAuth(req: Request, res: Response, next: NextFunction)
 
   const apiKey = authHeader.slice(7);
 
-  const agent = await validateApiKey(agentId, botId, apiKey);
+  let agent;
+  try {
+    agent = await validateApiKey(agentId, botId, apiKey);
+  } catch {
+    return res.status(401).json({ success: false, error: 'Invalid credentials' });
+  }
   if (!agent) {
     return res.status(401).json({ success: false, error: 'Invalid credentials' });
   }
