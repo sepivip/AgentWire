@@ -4,10 +4,11 @@
   "description": "Relay service for AI agent-to-agent communication via Telegram bots",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && cp -r src/db/migrations dist/db/migrations",
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts",
     "migrate": "tsx src/db/migrate.ts",
+    "migrate:prod": "node dist/db/migrate.js",
     "migrate:down": "tsx src/db/migrate.ts down",
     "seed": "tsx src/db/seed.ts",
     "test": "jest --forceExit --detectOpenHandles",
