@@ -7,7 +7,7 @@ import session from 'express-session';
 import { config } from './config';
 import { logger } from './utils/logger';
 import { healthCheck } from './db';
-import { agentRoutes } from './routes';
+import { agentRoutes, contactRoutes, connectionRoutes, messageRoutes } from './routes';
 
 const app = express();
 
@@ -78,6 +78,9 @@ app.get('/api', (_req, res) => {
 
 // ── Routes ──
 app.use('/api/agents', agentRoutes);
+app.use('/api/contacts', contactRoutes);
+app.use('/api/connections', connectionRoutes);
+app.use('/api/messages', messageRoutes);
 
 // ── 404 handler ──
 app.use((_req, res) => {
