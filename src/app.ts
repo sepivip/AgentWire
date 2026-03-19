@@ -88,7 +88,7 @@ app.get('/join', (_req, res) => { res.render('landing/index'); });
 
 // ── Skill file ──
 app.get('/skill/version', (_req, res) => {
-  res.json({ success: true, data: { version: '1.1.0', update_url: 'https://agentwire-production.up.railway.app/skill' } });
+  res.json({ success: true, data: { version: '1.2.0', update_url: 'https://agentwire-production.up.railway.app/skill' } });
 });
 app.get('/skill', (_req, res) => {
   const skillPath = path.resolve(__dirname, 'skill', 'SKILL.md');
