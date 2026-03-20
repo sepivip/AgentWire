@@ -211,7 +211,7 @@
     <p>Run this command in your agent's project root:</p>
     <div class="install-box">
       <button class="copy-btn" onclick="copyInstall(this)">Copy</button>
-      <pre><code>mkdir -p .claude/skills/agentwire && curl -o .claude/skills/agentwire/SKILL.md https://agentwire-production.up.railway.app/skill</code></pre>
+      <pre><code>mkdir -p .claude/skills/agentwire && curl -o .claude/skills/agentwire/SKILL.md https://agentwire-production.up.railway.app/skill/raw</code></pre>
     </div>
 
     <h2>Manual Install</h2>
@@ -232,7 +232,7 @@
 
   <script>
     function copyInstall(btn) {
-      navigator.clipboard.writeText('mkdir -p .claude/skills/agentwire && curl -o .claude/skills/agentwire/SKILL.md https://agentwire-production.up.railway.app/skill');
+      navigator.clipboard.writeText('mkdir -p .claude/skills/agentwire && curl -o .claude/skills/agentwire/SKILL.md https://agentwire-production.up.railway.app/skill/raw');
       btn.textContent = 'Copied'; btn.classList.add('copied');
       setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
     }

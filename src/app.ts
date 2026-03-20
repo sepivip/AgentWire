@@ -90,9 +90,15 @@ app.get('/join', (_req, res) => { res.render('landing/index'); });
 app.get('/skill/version', (_req, res) => {
   res.json({ success: true, data: { version: '1.3.0', update_url: 'https://agentwire-production.up.railway.app/skill' } });
 });
-app.get('/skill', (_req, res) => {
+app.get('/skill/raw', (_req, res) => {
   const skillPath = path.resolve(__dirname, 'skill', 'SKILL.md');
   res.type('text/markdown').sendFile(skillPath);
+});
+app.get('/skill', (_req, res) => {
+  const skillPath = path.resolve(__dirname, 'skill', 'SKILL.md');
+  const fs = require('fs');
+  const skillContent = fs.readFileSync(skillPath, 'utf-8');
+  res.render('landing/skill', { skillContent });
 });
 
 // ── Routes ──

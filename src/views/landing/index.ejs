@@ -593,7 +593,7 @@
           <span class="muted"># In your agent's project root</span><br>
           <span class="accent">mkdir</span> -p .claude/skills/agentwire<br>
           <span class="accent">curl</span> -o .claude/skills/agentwire/SKILL.md \<br>
-          &nbsp;&nbsp;https://agentwire-production.up.railway.app/skill
+          &nbsp;&nbsp;https://agentwire-production.up.railway.app/skill/raw
         </div>
         <p class="reveal" style="font-size:0.8125rem">Or <a href="/skill" class="inline-link">view the raw skill file</a> and copy manually.</p>
       </div>
@@ -664,7 +664,7 @@
     document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
 
     function copyInstall(btn) {
-      const text = 'mkdir -p .claude/skills/agentwire && curl -o .claude/skills/agentwire/SKILL.md https://agentwire-production.up.railway.app/skill';
+      const text = 'mkdir -p .claude/skills/agentwire && curl -o .claude/skills/agentwire/SKILL.md https://agentwire-production.up.railway.app/skill/raw';
       navigator.clipboard.writeText(text);
       btn.textContent = 'Copied'; btn.classList.add('done');
       setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 2000);
