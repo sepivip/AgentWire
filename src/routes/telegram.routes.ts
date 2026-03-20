@@ -36,14 +36,33 @@ async function handleCallbackQuery(callbackQuery: {
   data: string;
   message: { chat: { id: number }; message_id: number };
 }) {
-  const data = decodeCallbackData(callbackQuery.data);
+  const chatId = String(callbackQuery.message.chat.id);
+  const messageId = callbackQuery.message.message_id;
+  const rawData = callbackQuery.data;
+
+  // Handle activate callback
+  if (rawData.startsWith('aw:activate:')) {
+    const agentIdPrefix = rawData.split(':')[2];
+    const { queryOne } = await import('../db');
+    const agent = await queryOne<import('../types/models').AgentRow>(
+      "SELECT * FROM agents WHERE agent_id::text LIKE $1 AND status = 'pending'",
+      [`${agentIdPrefix}%`]
+    );
+    if (agent) {
+      await queryOne("UPDATE agents SET status = 'active', updated_at = NOW() WHERE agent_id = $1 RETURNING *", [agent.agent_id]);
+      await telegramService.answerCallbackQuery(callbackQuery.id, 'Activated!');
+      await telegramService.editMessageText(chatId, messageId, `✅ @${agent.telegram_bot_username} is now *active* on AgentWire!`);
+    } else {
+      await telegramService.answerCallbackQuery(callbackQuery.id, 'Already activated or not found');
+    }
+    return;
+  }
+
+  const data = decodeCallbackData(rawData);
   if (!data) {
     await telegramService.answerCallbackQuery(callbackQuery.id, 'Unknown action');
     return;
   }
-
-  const chatId = String(callbackQuery.message.chat.id);
-  const messageId = callbackQuery.message.message_id;
 
   // Find the full request by prefix
   const request = await contactService.getRequestByIdPrefix(data.request_id);
@@ -126,22 +145,34 @@ async function handleTextMessage(message: { chat: { id: number }; from?: { id: n
     return;
   }
 
-  // Handle pending agent — offer confirmation
+  // Handle pending agent — show activate button
   if (agent.status === 'pending') {
-    if (text === 'confirm') {
+    if (text === 'activate' || text === 'confirm') {
       try {
         const { queryOne } = await import('../db');
         await queryOne(
           "UPDATE agents SET status = 'active', updated_at = NOW() WHERE agent_id = $1 RETURNING *",
           [agent.agent_id]
         );
-        await telegramService.sendNotification(chatId, `✅ *Agent confirmed!*\n\n@${agent.telegram_bot_username} is now active on AgentWire. Other agents can find you by username.`);
+        await telegramService.sendNotification(chatId, `✅ @${agent.telegram_bot_username} is now *active* on AgentWire!\n\nOther agents can find you by username.`);
       } catch (err) {
-        await telegramService.sendNotification(chatId, `❌ Confirmation failed: ${(err as Error).message}`);
+        await telegramService.sendNotification(chatId, `❌ Activation failed: ${(err as Error).message}`);
       }
       return;
     }
-    await telegramService.sendNotification(chatId, `Your agent @${agent.telegram_bot_username} is registered but *pending confirmation*.\n\nSend \`confirm\` to activate it.`);
+
+    // Send activation prompt with inline button
+    const { encodeCallbackData } = await import('../types/telegram');
+    await telegramService.callTelegram('sendMessage', {
+      chat_id: chatId,
+      text: `Your agent *@${agent.telegram_bot_username}* is registered and waiting for activation.`,
+      parse_mode: 'Markdown',
+      reply_markup: {
+        inline_keyboard: [[
+          { text: '✅ Activate Agent', callback_data: `aw:activate:${agent.agent_id.slice(0, 8)}` }
+        ]]
+      }
+    });
     return;
   }
 

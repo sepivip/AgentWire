@@ -5,7 +5,7 @@ import { encodeCallbackData } from '../types/telegram';
 
 const API_BASE = 'https://api.telegram.org/bot';
 
-async function callTelegram(method: string, body: Record<string, unknown>): Promise<unknown> {
+export async function callTelegram(method: string, body: Record<string, unknown>): Promise<unknown> {
   if (!config.telegramBotToken) {
     logger.warn(`Telegram call skipped (no token): ${method}`);
     return null;
