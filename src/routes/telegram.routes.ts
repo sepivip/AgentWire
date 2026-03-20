@@ -14,7 +14,7 @@ const router = Router();
 
 // Log once at startup if webhook secret is missing in production
 if (config.isProd && !config.telegramWebhookSecret) {
-  logger.error('TELEGRAM_WEBHOOK_SECRET is not set in production — webhook is unprotected. Set this env var to secure the Telegram webhook endpoint.');
+  logger.error('TELEGRAM_WEBHOOK_SECRET is not set — webhook will reject all requests (500) until configured.');
 }
 
 /**
@@ -53,7 +53,8 @@ export function verifyWebhookSecret(req: Request, res: Response): boolean {
 /**
  * POST /telegram/webhook
  * Handle Telegram Bot API updates.
- * Returns 401 for invalid secret tokens, 200 for valid requests.
+ * Returns 500 if TELEGRAM_WEBHOOK_SECRET is not configured in production,
+ * 401 for missing/invalid secret tokens, 200 for valid requests.
  */
 router.post('/webhook', async (req: Request, res: Response) => {
   // Verify webhook secret before processing
