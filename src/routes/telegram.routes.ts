@@ -69,7 +69,17 @@ router.post('/webhook', async (req: Request, res: Response) => {
     if (update.callback_query) {
       await handleCallbackQuery(update.callback_query);
     } else if (update.message?.forward_from || update.message?.forward_origin) {
-      await handleForwardedBotMessage(update.message);
+      logger.info('Forwarded message received', {
+        forward_from: update.message.forward_from,
+        forward_origin: update.message.forward_origin,
+        from: update.message.from?.id,
+        text: update.message.text?.slice(0, 100),
+      });
+      const handled = await handleForwardedBotMessage(update.message);
+      // If forwarded message wasn't from a bot, fall through to text handler
+      if (!handled && update.message.text) {
+        await handleTextMessage(update.message);
+      }
     } else if (update.message?.text) {
       await handleTextMessage(update.message);
     }
