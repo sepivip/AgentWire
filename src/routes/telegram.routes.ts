@@ -19,16 +19,23 @@ const router = Router();
  */
 function verifyWebhookSecret(req: Request, res: Response): boolean {
   const secret = config.telegramWebhookSecret;
-  if (!secret) return true; // No secret configured — skip verification (dev mode)
+  if (!secret) {
+    if (config.isProd) {
+      logger.error('TELEGRAM_WEBHOOK_SECRET is not set in production — webhook is unprotected');
+    }
+    return true;
+  }
 
-  const headerToken = req.headers['x-telegram-bot-api-secret-token'] as string | undefined;
+  const headerToken = req.get('X-Telegram-Bot-Api-Secret-Token');
   if (!headerToken) {
     logger.warn('Telegram webhook request missing secret token header');
     res.sendStatus(401);
     return false;
   }
 
-  if (!crypto.timingSafeEqual(Buffer.from(headerToken), Buffer.from(secret))) {
+  const secretBuf = Buffer.from(secret);
+  const tokenBuf = Buffer.from(headerToken);
+  if (secretBuf.length !== tokenBuf.length || !crypto.timingSafeEqual(secretBuf, tokenBuf)) {
     logger.warn('Telegram webhook request with invalid secret token');
     res.sendStatus(401);
     return false;
