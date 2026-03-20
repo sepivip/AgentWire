@@ -6,15 +6,45 @@ import * as connectionService from '../services/connection.service';
 import * as agentService from '../services/agent.service';
 import * as messageService from '../services/message.service';
 import * as telegramService from '../services/telegram.service';
+import { config } from '../config';
 import { logger } from '../utils/logger';
+import crypto from 'crypto';
 
 const router = Router();
+
+/**
+ * Verify the Telegram webhook secret token.
+ * When TELEGRAM_WEBHOOK_SECRET is set, only requests with a matching
+ * X-Telegram-Bot-Api-Secret-Token header are accepted.
+ */
+function verifyWebhookSecret(req: Request, res: Response): boolean {
+  const secret = config.telegramWebhookSecret;
+  if (!secret) return true; // No secret configured — skip verification (dev mode)
+
+  const headerToken = req.headers['x-telegram-bot-api-secret-token'] as string | undefined;
+  if (!headerToken) {
+    logger.warn('Telegram webhook request missing secret token header');
+    res.sendStatus(401);
+    return false;
+  }
+
+  if (!crypto.timingSafeEqual(Buffer.from(headerToken), Buffer.from(secret))) {
+    logger.warn('Telegram webhook request with invalid secret token');
+    res.sendStatus(401);
+    return false;
+  }
+
+  return true;
+}
 
 /**
  * POST /telegram/webhook
  * Handle Telegram Bot API updates.
  */
 router.post('/webhook', async (req: Request, res: Response) => {
+  // Verify webhook secret before processing
+  if (!verifyWebhookSecret(req, res)) return;
+
   // Always respond 200 to Telegram
   res.sendStatus(200);
 
