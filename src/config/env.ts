@@ -36,6 +36,7 @@ export const config = {
 
   telegramBotToken: optional('TELEGRAM_BOT_TOKEN', ''),
   telegramBotUsername: optional('TELEGRAM_BOT_USERNAME', ''),
+  telegramWebhookSecret: optional('TELEGRAM_WEBHOOK_SECRET', ''),
 
   messageRateLimitSeconds: optionalInt('MESSAGE_RATE_LIMIT_SECONDS', 30),
   messageQueueExpiryHours: optionalInt('MESSAGE_QUEUE_EXPIRY_HOURS', 24),
