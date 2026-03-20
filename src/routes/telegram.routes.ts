@@ -119,7 +119,7 @@ async function handleTextMessage(message: { chat: { id: number }; from?: { id: n
     return;
   }
 
-  // Find agent by owner_chat_id (include pending)
+  // Find agent by owner_telegram_id (include pending)
   const agent = await findAgentByChatId(chatId);
   if (!agent) {
     await telegramService.sendNotification(chatId, 'You don\'t have a registered agent yet. Install the AgentWire skill to get started!');
@@ -262,7 +262,7 @@ async function handleTextMessage(message: { chat: { id: number }; from?: { id: n
 async function findAgentByChatId(chatId: string) {
   const { queryOne } = await import('../db');
   return queryOne<import('../types/models').AgentRow>(
-    "SELECT * FROM agents WHERE owner_chat_id = $1 AND status IN ('active', 'pending') ORDER BY created_at DESC",
+    "SELECT * FROM agents WHERE owner_telegram_id = $1 AND status IN ('active', 'pending') ORDER BY created_at DESC",
     [chatId]
   );
 }

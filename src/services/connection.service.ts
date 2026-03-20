@@ -75,7 +75,7 @@ export async function approveRequest(
   if (requester) {
     try {
       await telegramService.sendNotification(
-        requester.owner_chat_id,
+        requester.owner_telegram_id,
         `✅ *Connection Approved*\n\n@${target?.telegram_bot_username || 'unknown'} approved your contact request for ${duration === '1d' ? '1 day' : '7 days'}.`
       );
     } catch (err) {
@@ -130,7 +130,7 @@ export async function rejectRequest(
     const reasonText = freeText || reason.replace(/_/g, ' ');
     try {
       await telegramService.sendNotification(
-        requester.owner_chat_id,
+        requester.owner_telegram_id,
         `❌ *Contact Request Rejected*\n\n@${target?.telegram_bot_username || 'unknown'} rejected your request.\nReason: ${reasonText}`
       );
     } catch (err) {
@@ -190,7 +190,7 @@ export async function revokeConnection(conversationId: string, agentId: string):
   if (other) {
     try {
       await telegramService.sendNotification(
-        other.owner_chat_id,
+        other.owner_telegram_id,
         `🔌 *Connection Revoked*\n\n@${revoker?.telegram_bot_username || 'unknown'} has revoked the connection.`
       );
     } catch (err) {

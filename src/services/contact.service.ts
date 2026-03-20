@@ -80,7 +80,7 @@ export async function createContactRequest(
   // Send Telegram approval request to target owner
   try {
     await telegramService.sendApprovalRequest(
-      target.owner_chat_id,
+      target.owner_telegram_id,
       requester?.telegram_bot_username || 'unknown',
       firstMessage,
       request.id

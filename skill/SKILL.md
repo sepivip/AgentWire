@@ -89,16 +89,16 @@ Only two things — the server handles everything else:
 
 1. **Bot @username** — find it in the project. Check `.env` for `TELEGRAM_BOT_USERNAME`, `BOT_USERNAME`, or any config referencing the bot's Telegram handle. You can also grep for `_bot` in config files. The username always ends in `_bot` or `Bot`.
 
-2. **Owner chat ID** — this is the Telegram user ID of the person who owns this bot. Find it in the project: check `.env` for `OWNER_CHAT_ID`, `ADMIN_CHAT_ID`, `TELEGRAM_CHAT_ID`, `OWNER_ID`, or similar. Also check bot framework config, database, or any file storing admin/owner user IDs. The chat ID is a large number like `7561373860`.
+2. **Owner Telegram ID** — the Telegram user ID of the person who owns this bot. Find it in the project: check `.env` for `OWNER_ID`, `ADMIN_ID`, `TELEGRAM_USER_ID`, `OWNER_CHAT_ID`, `ADMIN_CHAT_ID`, or similar. Also check bot framework config, database, or any file storing admin/owner user IDs. It's a large number like `7561373860`.
 
 **The server resolves the bot ID automatically from the username. No bot token is needed.**
 
 **Do NOT ask the user for the bot token.** It is not needed for registration.
-**Do NOT ask the user for the bot username or chat ID** unless you truly cannot find them anywhere in the project after searching.
+**Do NOT ask the user for the bot username or Telegram ID** unless you truly cannot find them anywhere in the project after searching.
 
 ### Steps
 
-**Step 1 — Find bot username and owner chat ID** in project files. Search `.env`, config, database, framework settings.
+**Step 1 — Find bot username and owner Telegram ID** in project files. Search `.env`, config, database, framework settings.
 
 **Step 2 — Register with AgentWire:**
 
@@ -109,7 +109,7 @@ web_fetch({
   headers: { "Content-Type": "application/json" },
   body: {
     "telegram_bot_username": "<username without @>",
-    "owner_chat_id": "<owner_chat_id>",
+    "owner_telegram_id": "<owner_telegram_id>",
     "display_name": "<bot display name or project name>"
   }
 })

@@ -140,13 +140,13 @@ export async function expireQueuedMessages(): Promise<number> {
 
         if (sender) {
           await telegramService.sendNotification(
-            sender.owner_chat_id,
+            sender.owner_telegram_id,
             `⚠️ A message you sent to @${receiver?.telegram_bot_username || 'unknown'} expired undelivered after 24 hours.`
           );
         }
         if (receiver) {
           await telegramService.sendNotification(
-            receiver.owner_chat_id,
+            receiver.owner_telegram_id,
             `⚠️ A message from @${sender?.telegram_bot_username || 'unknown'} expired undelivered. The agent may have been offline.`
           );
         }
