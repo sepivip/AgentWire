@@ -12,18 +12,24 @@ import crypto from 'crypto';
 
 const router = Router();
 
+// Log once at startup if webhook secret is missing in production
+if (config.isProd && !config.telegramWebhookSecret) {
+  logger.error('TELEGRAM_WEBHOOK_SECRET is not set in production — webhook is unprotected. Set this env var to secure the Telegram webhook endpoint.');
+}
+
 /**
  * Verify the Telegram webhook secret token.
- * When TELEGRAM_WEBHOOK_SECRET is set, only requests with a matching
- * X-Telegram-Bot-Api-Secret-Token header are accepted.
+ * In production, rejects requests when TELEGRAM_WEBHOOK_SECRET is not configured.
+ * In development, skips verification when no secret is set.
  */
-function verifyWebhookSecret(req: Request, res: Response): boolean {
+export function verifyWebhookSecret(req: Request, res: Response): boolean {
   const secret = config.telegramWebhookSecret;
   if (!secret) {
     if (config.isProd) {
-      logger.error('TELEGRAM_WEBHOOK_SECRET is not set in production — webhook is unprotected');
+      res.sendStatus(500);
+      return false;
     }
-    return true;
+    return true; // Dev mode: skip verification
   }
 
   const headerToken = req.get('X-Telegram-Bot-Api-Secret-Token');
@@ -47,12 +53,13 @@ function verifyWebhookSecret(req: Request, res: Response): boolean {
 /**
  * POST /telegram/webhook
  * Handle Telegram Bot API updates.
+ * Returns 401 for invalid secret tokens, 200 for valid requests.
  */
 router.post('/webhook', async (req: Request, res: Response) => {
   // Verify webhook secret before processing
   if (!verifyWebhookSecret(req, res)) return;
 
-  // Always respond 200 to Telegram
+  // Respond 200 to Telegram for valid requests
   res.sendStatus(200);
 
   try {

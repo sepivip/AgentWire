@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 
-// Mock config before importing the module
+// Mock config before importing
 const mockConfig = {
   telegramWebhookSecret: '',
   isProd: false,
@@ -10,52 +10,68 @@ jest.mock('../../src/utils/logger', () => ({
   logger: { warn: jest.fn(), error: jest.fn(), info: jest.fn(), http: jest.fn() },
 }));
 
-// Extract verifyWebhookSecret by importing the route module and testing via supertest-like approach
-// Since verifyWebhookSecret is not exported, we test it indirectly through the route handler.
-// For unit testing, we replicate the logic inline.
-import crypto from 'crypto';
+// Import the real function after mocks are set up
+import { verifyWebhookSecret } from '../../src/routes/telegram.routes';
 
-function verifyWebhookSecret(secret: string, isProd: boolean, headerToken: string | undefined): { ok: boolean; status?: number } {
-  if (!secret) {
-    return { ok: true };
-  }
-  if (!headerToken) {
-    return { ok: false, status: 401 };
-  }
-  const secretBuf = Buffer.from(secret);
-  const tokenBuf = Buffer.from(headerToken);
-  if (secretBuf.length !== tokenBuf.length || !crypto.timingSafeEqual(secretBuf, tokenBuf)) {
-    return { ok: false, status: 401 };
-  }
-  return { ok: true };
+function makeReqRes(headerToken?: string) {
+  const req = {
+    get: jest.fn((name: string) => {
+      if (name === 'X-Telegram-Bot-Api-Secret-Token') return headerToken;
+      return undefined;
+    }),
+  } as unknown as Request;
+
+  const res = {
+    sendStatus: jest.fn(),
+  } as unknown as Response;
+
+  return { req, res };
 }
 
 describe('Webhook secret verification', () => {
-  test('passes when no secret is configured', () => {
-    const result = verifyWebhookSecret('', false, undefined);
-    expect(result.ok).toBe(true);
+  beforeEach(() => {
+    mockConfig.telegramWebhookSecret = '';
+    mockConfig.isProd = false;
+  });
+
+  test('passes when no secret is configured (dev mode)', () => {
+    const { req, res } = makeReqRes();
+    expect(verifyWebhookSecret(req, res)).toBe(true);
+    expect(res.sendStatus).not.toHaveBeenCalled();
+  });
+
+  test('returns 500 when no secret is configured in production', () => {
+    mockConfig.isProd = true;
+    const { req, res } = makeReqRes();
+    expect(verifyWebhookSecret(req, res)).toBe(false);
+    expect(res.sendStatus).toHaveBeenCalledWith(500);
   });
 
   test('rejects when secret is set but header is missing', () => {
-    const result = verifyWebhookSecret('my-secret', false, undefined);
-    expect(result.ok).toBe(false);
-    expect(result.status).toBe(401);
+    mockConfig.telegramWebhookSecret = 'my-secret';
+    const { req, res } = makeReqRes(undefined);
+    expect(verifyWebhookSecret(req, res)).toBe(false);
+    expect(res.sendStatus).toHaveBeenCalledWith(401);
   });
 
   test('rejects when header value does not match secret', () => {
-    const result = verifyWebhookSecret('my-secret', false, 'wrong-secret');
-    expect(result.ok).toBe(false);
-    expect(result.status).toBe(401);
+    mockConfig.telegramWebhookSecret = 'my-secret';
+    const { req, res } = makeReqRes('wrong-secret');
+    expect(verifyWebhookSecret(req, res)).toBe(false);
+    expect(res.sendStatus).toHaveBeenCalledWith(401);
   });
 
   test('rejects when header has different length than secret', () => {
-    const result = verifyWebhookSecret('short', false, 'much-longer-secret');
-    expect(result.ok).toBe(false);
-    expect(result.status).toBe(401);
+    mockConfig.telegramWebhookSecret = 'short';
+    const { req, res } = makeReqRes('much-longer-secret');
+    expect(verifyWebhookSecret(req, res)).toBe(false);
+    expect(res.sendStatus).toHaveBeenCalledWith(401);
   });
 
   test('passes when header matches secret exactly', () => {
-    const result = verifyWebhookSecret('my-secret-token-123', false, 'my-secret-token-123');
-    expect(result.ok).toBe(true);
+    mockConfig.telegramWebhookSecret = 'my-secret-token-123';
+    const { req, res } = makeReqRes('my-secret-token-123');
+    expect(verifyWebhookSecret(req, res)).toBe(true);
+    expect(res.sendStatus).not.toHaveBeenCalled();
   });
 });
