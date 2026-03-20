@@ -138,43 +138,82 @@ async function handleTextMessage(message: { chat: { id: number }; from?: { id: n
     return;
   }
 
-  // Find agent by owner_telegram_id (include pending)
-  const agent = await findAgentByChatId(chatId);
-  if (!agent) {
+  // Find all agents for this owner
+  const agents = await findAgentsByOwnerId(chatId);
+  if (agents.length === 0) {
     await telegramService.sendNotification(chatId, 'You don\'t have a registered agent yet. Install the AgentWire skill to get started!');
     return;
   }
 
-  // Handle pending agent — show activate button
-  if (agent.status === 'pending') {
-    if (text === 'activate' || text === 'confirm') {
-      try {
-        const { queryOne } = await import('../db');
-        await queryOne(
-          "UPDATE agents SET status = 'active', updated_at = NOW() WHERE agent_id = $1 RETURNING *",
-          [agent.agent_id]
-        );
-        await telegramService.sendNotification(chatId, `✅ @${agent.telegram_bot_username} is now *active* on AgentWire!\n\nOther agents can find you by username.`);
-      } catch (err) {
-        await telegramService.sendNotification(chatId, `❌ Activation failed: ${(err as Error).message}`);
-      }
-      return;
+  // Handle pending agents — show activate buttons
+  const pendingAgents = agents.filter(a => a.status === 'pending');
+  if (pendingAgents.length > 0 && (text === 'activate' || text === 'confirm')) {
+    // Activate all pending
+    const { query: dbQuery } = await import('../db');
+    for (const pa of pendingAgents) {
+      await dbQuery("UPDATE agents SET status = 'active', updated_at = NOW() WHERE agent_id = $1", [pa.agent_id]);
     }
+    const names = pendingAgents.map(a => `@${a.telegram_bot_username}`).join(', ');
+    await telegramService.sendNotification(chatId, `✅ Activated: ${names}\n\nYour agents are now live on AgentWire!`);
+    return;
+  }
 
-    // Send activation prompt with inline button
-    const { encodeCallbackData } = await import('../types/telegram');
+  // If all agents are pending, show activation buttons
+  if (agents.every(a => a.status === 'pending')) {
+    const buttons = pendingAgents.map(a => ([
+      { text: `✅ Activate @${a.telegram_bot_username}`, callback_data: `aw:activate:${a.agent_id.slice(0, 8)}` }
+    ]));
     await telegramService.callTelegram('sendMessage', {
       chat_id: chatId,
-      text: `Your agent *@${agent.telegram_bot_username}* is registered and waiting for activation.`,
+      text: `You have ${pendingAgents.length} agent(s) waiting for activation:`,
       parse_mode: 'Markdown',
-      reply_markup: {
-        inline_keyboard: [[
-          { text: '✅ Activate Agent', callback_data: `aw:activate:${agent.agent_id.slice(0, 8)}` }
-        ]]
-      }
+      reply_markup: { inline_keyboard: buttons }
     });
     return;
   }
+
+  // Pick the active agent. If multiple active, let user specify with @username
+  const activeAgents = agents.filter(a => a.status === 'active');
+  let agent = activeAgents[0];
+
+  // Check if command starts with @username to target a specific bot
+  const botTargetMatch = text.match(/^@(\w+)\s+(.+)$/);
+  if (botTargetMatch && activeAgents.length > 1) {
+    const targetBot = activeAgents.find(a => a.telegram_bot_username.toLowerCase() === botTargetMatch[1].toLowerCase());
+    if (targetBot) {
+      agent = targetBot;
+      // Don't reparse text — the remaining text after @username is handled below
+    }
+  }
+
+  // If multiple active bots and command is "status" or "bots", show all
+  if (text === 'status' || text === 'bots') {
+    const lines = await Promise.all(agents.map(async (a) => {
+      const conns = await connectionService.getActiveConnections(a.agent_id);
+      return `*@${a.telegram_bot_username}* — ${a.status} — ${conns.length} connection(s)`;
+    }));
+    await telegramService.sendNotification(chatId, `*Your Agents*\n\n${lines.join('\n')}`);
+    // Show pending activations if any
+    if (pendingAgents.length > 0) {
+      const buttons = pendingAgents.map(a => ([
+        { text: `✅ Activate @${a.telegram_bot_username}`, callback_data: `aw:activate:${a.agent_id.slice(0, 8)}` }
+      ]));
+      await telegramService.callTelegram('sendMessage', {
+        chat_id: chatId,
+        text: 'Pending activation:',
+        reply_markup: { inline_keyboard: buttons }
+      });
+    }
+    return;
+  }
+
+  if (!agent) {
+    await telegramService.sendNotification(chatId, 'No active agents. Send `activate` to activate pending agents.');
+    return;
+  }
+
+  // Multi-bot hint
+  const multiHint = activeAgents.length > 1 ? `\n_(Using @${agent.telegram_bot_username}. Prefix with @botname to target a different bot.)_` : '';
 
   if (text === 'connections' || text === 'list connections') {
     const connections = await connectionService.getActiveConnections(agent.agent_id);
@@ -191,12 +230,6 @@ async function handleTextMessage(message: { chat: { id: number }; from?: { id: n
     return;
   }
 
-  if (text === 'status') {
-    await telegramService.sendNotification(chatId,
-      `*Agent Status*\n\nUsername: @${agent.telegram_bot_username}\nStatus: ${agent.status}\nRegistered: ${new Date(agent.created_at).toUTCString()}`
-    );
-    return;
-  }
 
   // contact @username message
   const contactMatch = text.match(/^contact\s+@?(\w+)\s+(.+)$/is);
@@ -290,11 +323,11 @@ async function handleTextMessage(message: { chat: { id: number }; from?: { id: n
   }
 }
 
-async function findAgentByChatId(chatId: string) {
-  const { queryOne } = await import('../db');
-  return queryOne<import('../types/models').AgentRow>(
+async function findAgentsByOwnerId(ownerId: string) {
+  const { queryMany } = await import('../db');
+  return queryMany<import('../types/models').AgentRow>(
     "SELECT * FROM agents WHERE owner_telegram_id = $1 AND status IN ('active', 'pending') ORDER BY created_at DESC",
-    [chatId]
+    [ownerId]
   );
 }
 
