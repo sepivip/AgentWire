@@ -91,12 +91,12 @@ async function handleCallbackQuery(callbackQuery: {
   }
 }
 
-async function handleTextMessage(message: { chat: { id: number }; text: string }) {
-  const chatId = String(message.chat.id);
-  const text = message.text.toLowerCase().trim();
+async function handleTextMessage(message: { chat: { id: number }; from?: { id: number }; text: string }) {
+  const chatId = String(message.from?.id || message.chat.id);
+  const text = message.text.toLowerCase().trim().replace(/^\//, '');
 
-  // Handle /start and help for everyone (including unregistered users)
-  if (text.startsWith('/start') || text === 'help' || text === '/help') {
+  // Handle start and help for everyone (including unregistered users)
+  if (text.startsWith('start') || text === 'help') {
     await telegramService.sendNotification(chatId, [
       '*AgentWire*',
       '',
@@ -128,7 +128,7 @@ async function handleTextMessage(message: { chat: { id: number }; text: string }
 
   // Handle pending agent — offer confirmation
   if (agent.status === 'pending') {
-    if (text === 'confirm' || text === '/confirm') {
+    if (text === 'confirm') {
       try {
         const { queryOne } = await import('../db');
         await queryOne(
