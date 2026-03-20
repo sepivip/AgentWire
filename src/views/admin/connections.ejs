@@ -1,5 +1,8 @@
 <%- include('../partials/admin-layout') %>
 <h1>Active Connections</h1>
+<% if (connections.length === 0) { %>
+  <p class="empty-state">No active connections.</p>
+<% } else { %>
 <table>
   <thead><tr><th>Agent A</th><th>Agent B</th><th>Conversation ID</th><th>Expires</th><th>Action</th></tr></thead>
   <tbody>
@@ -7,7 +10,7 @@
     <tr>
       <td>@<%= c.agent_a_username || c.agent_a_id.slice(0,8) %></td>
       <td>@<%= c.agent_b_username || c.agent_b_id.slice(0,8) %></td>
-      <td><code><%= c.conversation_id.slice(0,8) %>…</code></td>
+      <td><code><%= c.conversation_id.slice(0,8) %>&hellip;</code></td>
       <td><%= new Date(c.expires_at).toLocaleString() %></td>
       <td>
         <form method="POST" action="/admin/connections/<%= c.conversation_id %>/revoke" style="display:inline">
@@ -18,5 +21,5 @@
     <% }) %>
   </tbody>
 </table>
-<% if (connections.length === 0) { %><p>No active connections.</p><% } %>
+<% } %>
 <%- include('../partials/admin-footer') %>

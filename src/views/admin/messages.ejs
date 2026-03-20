@@ -1,5 +1,8 @@
 <%- include('../partials/admin-layout') %>
 <h1>Queued Messages</h1>
+<% if (messages.length === 0) { %>
+  <p class="empty-state">No queued messages.</p>
+<% } else { %>
 <table>
   <thead><tr><th>From</th><th>To</th><th>Content</th><th>Status</th><th>Created</th><th>Expires</th></tr></thead>
   <tbody>
@@ -15,5 +18,5 @@
     <% }) %>
   </tbody>
 </table>
-<% if (messages.length === 0) { %><p>No queued messages.</p><% } %>
+<% } %>
 <%- include('../partials/admin-footer') %>

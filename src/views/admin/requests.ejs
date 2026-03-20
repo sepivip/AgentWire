@@ -1,5 +1,8 @@
 <%- include('../partials/admin-layout') %>
 <h1>Pending Requests</h1>
+<% if (requests.length === 0) { %>
+  <p class="empty-state">No pending requests.</p>
+<% } else { %>
 <table>
   <thead><tr><th>From</th><th>To</th><th>First Message</th><th>Created</th></tr></thead>
   <tbody>
@@ -13,5 +16,5 @@
     <% }) %>
   </tbody>
 </table>
-<% if (requests.length === 0) { %><p>No pending requests.</p><% } %>
+<% } %>
 <%- include('../partials/admin-footer') %>

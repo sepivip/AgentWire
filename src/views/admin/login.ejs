@@ -4,20 +4,162 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AgentWire Admin — Login</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    body { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-    form { width: 100%; max-width: 400px; }
-    .error { color: #dc3545; margin-bottom: 1rem; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-0: #050506;
+      --bg-1: #0a0a0c;
+      --bg-2: #111114;
+      --bg-3: #1a1a1f;
+      --border: #1e1e24;
+      --border-hover: #2a2a32;
+      --text-0: #f0f0f2;
+      --text-1: #a0a0a8;
+      --text-2: #606068;
+      --text-3: #3a3a42;
+      --accent: #00d8a0;
+      --accent-bright: #00ffbe;
+      --accent-dim: rgba(0, 216, 160, 0.12);
+      --accent-glow: rgba(0, 216, 160, 0.25);
+      --danger: #ef4444;
+      --font-display: 'Syne', system-ui, sans-serif;
+      --font-body: 'Outfit', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', monospace;
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-1);
+      color: var(--text-0);
+      -webkit-font-smoothing: antialiased;
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: radial-gradient(circle, var(--text-3) 0.5px, transparent 0.5px);
+      background-size: 24px 24px;
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .login-card {
+      width: 100%; max-width: 380px;
+      padding: 2.5rem;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute; top: -30%; left: 50%; transform: translateX(-50%);
+      width: 300px; height: 200px;
+      background: radial-gradient(circle, var(--accent-dim) 0%, transparent 70%);
+      filter: blur(60px);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .login-brand {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: var(--font-display);
+      font-weight: 700; font-size: 1.125rem;
+      margin-bottom: 0.375rem;
+    }
+    .login-brand .dot {
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .login-sub {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      margin-bottom: 2rem;
+    }
+
+    .error {
+      background: var(--bg-3);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: var(--danger);
+      font-size: 0.8125rem;
+      padding: 0.625rem 0.875rem;
+      border-radius: 8px;
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      margin-bottom: 0.375rem;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 0.625rem 0.875rem;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-0);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      outline: none;
+      transition: border-color 200ms;
+      margin-bottom: 1.125rem;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 0.7rem;
+      background: var(--accent);
+      color: var(--bg-0);
+      border: none;
+      border-radius: 8px;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 200ms;
+      margin-top: 0.5rem;
+    }
+    button[type="submit"]:hover {
+      background: var(--accent-bright);
+      box-shadow: 0 0 20px var(--accent-dim);
+    }
   </style>
 </head>
 <body>
-  <form method="POST" action="/admin/login">
-    <h2>⚡ AgentWire Admin</h2>
-    <% if (error) { %><p class="error"><%= error %></p><% } %>
-    <label>Username<input type="text" name="username" required autofocus></label>
-    <label>Password<input type="password" name="password" required></label>
-    <button type="submit">Login</button>
+  <form class="login-card" method="POST" action="/admin/login">
+    <div class="login-brand"><span class="dot"></span> AgentWire</div>
+    <div class="login-sub">Admin Panel</div>
+    <% if (error) { %><div class="error"><%= error %></div><% } %>
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username" required autofocus>
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" required>
+    <button type="submit">Sign in</button>
   </form>
 </body>
 </html>
