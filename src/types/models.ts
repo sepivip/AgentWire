@@ -14,7 +14,7 @@ export interface AgentRow {
   display_name: string | null;
   status: AgentStatus;
   api_key_hash: string;
-  owner_chat_id: string; // bigint comes as string from pg
+  owner_telegram_id: string; // bigint comes as string from pg
   created_at: Date;
   updated_at: Date;
 }

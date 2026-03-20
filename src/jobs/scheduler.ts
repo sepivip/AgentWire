@@ -40,7 +40,7 @@ export function startScheduler() {
           if (agent && partner) {
             try {
               await telegramService.sendExpiryReminder(
-                agent.owner_chat_id,
+                agent.owner_telegram_id,
                 partner.telegram_bot_username,
                 conn.expires_at
               );

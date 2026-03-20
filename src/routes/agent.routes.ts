@@ -31,16 +31,16 @@ async function resolveBotId(username: string): Promise<string | null> {
  * Start registration — returns API key once.
  * Public endpoint (no auth).
  *
- * Only requires: telegram_bot_username, owner_chat_id
+ * Only requires: telegram_bot_username, owner_telegram_id
  * telegram_bot_id is resolved automatically by the server.
  */
 router.post('/register', async (req: Request, res: Response) => {
   const body = req.body as RegisterAgentRequest;
 
-  if (!body.telegram_bot_username || !body.owner_chat_id) {
+  if (!body.telegram_bot_username || !body.owner_telegram_id) {
     return res.status(400).json({
       success: false,
-      error: 'Missing required fields: telegram_bot_username, owner_chat_id',
+      error: 'Missing required fields: telegram_bot_username, owner_telegram_id',
     });
   }
 
@@ -69,7 +69,7 @@ router.post('/register', async (req: Request, res: Response) => {
     const { agent, apiKey } = await agentService.registerAgent(
       botId,
       username,
-      body.owner_chat_id,
+      body.owner_telegram_id,
       body.display_name
     );
 

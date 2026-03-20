@@ -49,11 +49,11 @@ const spec = swaggerJsdoc({
               'application/json': {
                 schema: {
                   type: 'object',
-                  required: ['telegram_bot_id', 'telegram_bot_username', 'owner_chat_id'],
+                  required: ['telegram_bot_id', 'telegram_bot_username', 'owner_telegram_id'],
                   properties: {
                     telegram_bot_id: { type: 'string' },
                     telegram_bot_username: { type: 'string' },
-                    owner_chat_id: { type: 'string' },
+                    owner_telegram_id: { type: 'string' },
                     display_name: { type: 'string' },
                   },
                 },

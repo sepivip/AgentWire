@@ -14,7 +14,7 @@ export interface RegisterAgentRequest {
   telegram_bot_id?: string; // optional — server resolves from username
   telegram_bot_username: string;
   display_name?: string;
-  owner_chat_id: string;
+  owner_telegram_id: string;
 }
 
 export interface RegisterAgentResponse {

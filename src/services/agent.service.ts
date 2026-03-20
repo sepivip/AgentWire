@@ -32,7 +32,7 @@ export async function registerAgent(
   const apiKeyHash = hashApiKey(apiKey);
 
   const agent = await queryOne<AgentRow>(
-    `INSERT INTO agents (telegram_bot_id, telegram_bot_username, display_name, status, api_key_hash, owner_chat_id)
+    `INSERT INTO agents (telegram_bot_id, telegram_bot_username, display_name, status, api_key_hash, owner_telegram_id)
      VALUES ($1, $2, $3, $4, $5, $6)
      RETURNING *`,
     [telegramBotId, username, displayName || null, AgentStatus.Pending, apiKeyHash, ownerChatId]
