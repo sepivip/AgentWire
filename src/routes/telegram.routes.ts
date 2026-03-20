@@ -6,16 +6,61 @@ import * as connectionService from '../services/connection.service';
 import * as agentService from '../services/agent.service';
 import * as messageService from '../services/message.service';
 import * as telegramService from '../services/telegram.service';
+import { config } from '../config';
 import { logger } from '../utils/logger';
+import crypto from 'crypto';
 
 const router = Router();
+
+// Log once at startup if webhook secret is missing in production
+if (config.isProd && !config.telegramWebhookSecret) {
+  logger.error('TELEGRAM_WEBHOOK_SECRET is not set — webhook will reject all requests (500) until configured.');
+}
+
+/**
+ * Verify the Telegram webhook secret token.
+ * In production, rejects requests when TELEGRAM_WEBHOOK_SECRET is not configured.
+ * In development, skips verification when no secret is set.
+ */
+export function verifyWebhookSecret(req: Request, res: Response): boolean {
+  const secret = config.telegramWebhookSecret;
+  if (!secret) {
+    if (config.isProd) {
+      res.sendStatus(500);
+      return false;
+    }
+    return true; // Dev mode: skip verification
+  }
+
+  const headerToken = req.get('X-Telegram-Bot-Api-Secret-Token');
+  if (!headerToken) {
+    logger.warn('Telegram webhook request missing secret token header');
+    res.sendStatus(401);
+    return false;
+  }
+
+  const secretBuf = Buffer.from(secret);
+  const tokenBuf = Buffer.from(headerToken);
+  if (secretBuf.length !== tokenBuf.length || !crypto.timingSafeEqual(secretBuf, tokenBuf)) {
+    logger.warn('Telegram webhook request with invalid secret token');
+    res.sendStatus(401);
+    return false;
+  }
+
+  return true;
+}
 
 /**
  * POST /telegram/webhook
  * Handle Telegram Bot API updates.
+ * Returns 500 if TELEGRAM_WEBHOOK_SECRET is not configured in production,
+ * 401 for missing/invalid secret tokens, 200 for valid requests.
  */
 router.post('/webhook', async (req: Request, res: Response) => {
-  // Always respond 200 to Telegram
+  // Verify webhook secret before processing
+  if (!verifyWebhookSecret(req, res)) return;
+
+  // Respond 200 to Telegram for valid requests
   res.sendStatus(200);
 
   try {
