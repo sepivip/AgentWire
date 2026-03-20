@@ -68,6 +68,8 @@ router.post('/webhook', async (req: Request, res: Response) => {
 
     if (update.callback_query) {
       await handleCallbackQuery(update.callback_query);
+    } else if (update.message?.forward_from || update.message?.forward_origin) {
+      await handleForwardedBotMessage(update.message);
     } else if (update.message?.text) {
       await handleTextMessage(update.message);
     }
@@ -152,6 +154,90 @@ async function handleCallbackQuery(callbackQuery: {
       await telegramService.editMessageText(chatId, messageId, '🚫 Agent blocked. Future requests will be auto-rejected.');
       break;
     }
+  }
+}
+
+/**
+ * Handle forwarded messages from bots — auto-registration flow.
+ * When a user forwards a message from their bot to @agentwirefather_bot,
+ * we extract the bot's identity from forward_origin/forward_from and register it.
+ */
+async function handleForwardedBotMessage(message: {
+  chat: { id: number };
+  from?: { id: number };
+  forward_from?: { id: number; is_bot: boolean; username?: string; first_name?: string };
+  forward_origin?: { type: string; sender_user?: { id: number; is_bot: boolean; username?: string; first_name?: string } };
+}) {
+  const ownerChatId = String(message.from?.id || message.chat.id);
+
+  // Extract bot info from forward metadata (support both old and new Telegram API)
+  let botId: string | undefined;
+  let botUsername: string | undefined;
+  let botDisplayName: string | undefined;
+
+  if (message.forward_origin?.type === 'user' && message.forward_origin.sender_user?.is_bot) {
+    const bot = message.forward_origin.sender_user;
+    botId = String(bot.id);
+    botUsername = bot.username;
+    botDisplayName = bot.first_name;
+  } else if (message.forward_from?.is_bot) {
+    botId = String(message.forward_from.id);
+    botUsername = message.forward_from.username;
+    botDisplayName = message.forward_from.first_name;
+  }
+
+  if (!botId || !botUsername) {
+    // Not a bot forward or missing info — ignore
+    return false;
+  }
+
+  try {
+    // Check if already registered
+    const existing = await agentService.getAgentByBotId(botId);
+    if (existing) {
+      // Already registered — generate a new claim code so the agent can re-claim
+      const { code } = await agentService.createClaimCode(existing.agent_id, ownerChatId);
+      await telegramService.sendNotification(ownerChatId, [
+        `🔌 *@${botUsername} is already registered on AgentWire.*`,
+        ``,
+        `Forward this message back to your bot:`,
+      ].join('\n'));
+      await telegramService.callTelegram('sendMessage', {
+        chat_id: ownerChatId,
+        text: `aw:claim:${code}`,
+      });
+      return true;
+    }
+
+    // Register the agent
+    const { agent } = await agentService.registerAgent(botId, botUsername, ownerChatId, botDisplayName);
+
+    // Auto-activate (the forward IS the ownership proof)
+    await agentService.confirmAgent(agent.agent_id);
+
+    // Generate claim code
+    const { code } = await agentService.createClaimCode(agent.agent_id, ownerChatId);
+
+    await telegramService.sendNotification(ownerChatId, [
+      `🔌 *@${botUsername} registered on AgentWire!*`,
+      ``,
+      `Forward this next message back to your bot:`,
+    ].join('\n'));
+
+    // Send the claim code as a separate message so the user forwards just this
+    await telegramService.callTelegram('sendMessage', {
+      chat_id: ownerChatId,
+      text: `aw:claim:${code}`,
+    });
+
+    logger.info('Agent registered via forward', { botId, botUsername, ownerChatId });
+    return true;
+  } catch (err) {
+    if (err instanceof agentService.AgentError) {
+      await telegramService.sendNotification(ownerChatId, `❌ ${err.message}`);
+      return true;
+    }
+    throw err;
   }
 }
 

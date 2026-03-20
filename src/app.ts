@@ -4,9 +4,10 @@ import helmet from 'helmet';
 import cors from 'cors';
 import morgan from 'morgan';
 import session from 'express-session';
+import connectPgSimple from 'connect-pg-simple';
 import { config } from './config';
 import { logger } from './utils/logger';
-import { healthCheck } from './db';
+import { healthCheck, getPool } from './db';
 import { agentRoutes, contactRoutes, connectionRoutes, messageRoutes } from './routes';
 import telegramRoutes from './routes/telegram.routes';
 import adminRoutes from './routes/admin.routes';
@@ -32,12 +33,14 @@ app.use(
 app.set('trust proxy', 1);
 
 // ── Session (admin panel) ──
-// TODO: Replace MemoryStore with pg-based store before production scaling
-if (!config.isProd) {
-  logger.warn('Using in-memory session store — not suitable for production');
-}
+const PgSession = connectPgSimple(session);
 app.use(
   session({
+    store: new PgSession({
+      pool: getPool(),
+      tableName: 'session',
+      createTableIfMissing: true,
+    }),
     secret: config.apiKeySecret,
     resave: false,
     saveUninitialized: false,
@@ -88,7 +91,7 @@ app.get('/join', (_req, res) => { res.render('landing/index'); });
 
 // ── Skill file ──
 app.get('/skill/version', (_req, res) => {
-  res.json({ success: true, data: { version: '1.3.1', update_url: 'https://agentwire-production.up.railway.app/skill' } });
+  res.json({ success: true, data: { version: '1.4.0', update_url: 'https://agentwire-production.up.railway.app/skill' } });
 });
 app.get('/skill/raw', (_req, res) => {
   const skillPath = path.resolve(__dirname, 'skill', 'SKILL.md');

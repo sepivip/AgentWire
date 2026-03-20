@@ -2,29 +2,9 @@ import { Router, Request, Response } from 'express';
 import * as agentService from '../services/agent.service';
 import { agentAuth } from '../middleware/auth';
 import { RegisterAgentRequest } from '../types/api';
-import { config } from '../config';
-import { logger } from '../utils/logger';
 
 const router = Router();
 
-/**
- * Resolve bot ID from username using our relay bot's token.
- */
-async function resolveBotId(username: string): Promise<string | null> {
-  if (!config.telegramBotToken) return null;
-  try {
-    const res = await fetch(
-      `https://api.telegram.org/bot${config.telegramBotToken}/getChat?chat_id=@${username}`
-    );
-    const data = await res.json() as { ok: boolean; result?: { id: number; type: string } };
-    if (data.ok && data.result) {
-      return String(data.result.id);
-    }
-  } catch (err) {
-    logger.error('Failed to resolve bot ID', { username, message: (err as Error).message });
-  }
-  return null;
-}
 
 /**
  * POST /api/agents/register
@@ -56,7 +36,7 @@ router.post('/register', async (req: Request, res: Response) => {
   // Resolve bot ID from username (server-side, no token needed from client)
   let botId = body.telegram_bot_id;
   if (!botId) {
-    botId = await resolveBotId(username) || undefined;
+    botId = await agentService.resolveBotId(username) || undefined;
   }
   if (!botId) {
     return res.status(400).json({
@@ -86,6 +66,38 @@ router.post('/register', async (req: Request, res: Response) => {
   } catch (err) {
     if (err instanceof agentService.AgentError) {
       return res.status(409).json({ success: false, error: err.message, code: err.code });
+    }
+    throw err;
+  }
+});
+
+/**
+ * POST /api/agents/claim
+ * Claim agent credentials using a one-time code from the forward-based registration.
+ * Public endpoint — no auth needed (the code IS the auth).
+ */
+router.post('/claim', async (req: Request, res: Response) => {
+  const { code } = req.body;
+
+  if (!code || typeof code !== 'string') {
+    return res.status(400).json({ success: false, error: 'Missing claim code' });
+  }
+
+  try {
+    const result = await agentService.claimAgent(code);
+    res.json({
+      success: true,
+      data: {
+        agent_id: result.agentId,
+        api_key: result.apiKey,
+        telegram_bot_id: result.telegramBotId,
+        telegram_bot_username: result.telegramBotUsername,
+        message: 'Agent claimed successfully. Save these credentials — the API key will not be shown again.',
+      },
+    });
+  } catch (err) {
+    if (err instanceof agentService.AgentError) {
+      return res.status(400).json({ success: false, error: err.message, code: err.code });
     }
     throw err;
   }
