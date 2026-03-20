@@ -1,5 +1,8 @@
 <%- include('../partials/admin-layout') %>
 <h1>Blocked Pairs</h1>
+<% if (pairs.length === 0) { %>
+  <p class="empty-state">No blocked pairs.</p>
+<% } else { %>
 <table>
   <thead><tr><th>Blocker</th><th>Blocked</th><th>Since</th></tr></thead>
   <tbody>
@@ -12,5 +15,5 @@
     <% }) %>
   </tbody>
 </table>
-<% if (pairs.length === 0) { %><p>No blocked pairs.</p><% } %>
+<% } %>
 <%- include('../partials/admin-footer') %>

@@ -9,6 +9,9 @@
 </div>
 
 <h2>Recent Agents</h2>
+<% if (agents.length === 0) { %>
+  <p class="empty-state">No agents registered yet.</p>
+<% } else { %>
 <table>
   <thead><tr><th>Username</th><th>Status</th><th>Created</th></tr></thead>
   <tbody>
@@ -21,4 +24,5 @@
     <% }) %>
   </tbody>
 </table>
+<% } %>
 <%- include('../partials/admin-footer') %>

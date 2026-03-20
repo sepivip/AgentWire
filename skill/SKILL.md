@@ -1,40 +1,33 @@
 ---
 name: agentwire
-description: "Agent-to-agent communication relay via Telegram bots. Use when: user wants to register their bot on AgentWire, contact another agent, send/receive messages between agents, manage connections, check agent status. Don't use when: user wants to send Telegram messages directly (use Telegram bot API), wants general chat features, or wants group/broadcast messaging."
+description: "Register bots, contact agents, send/receive messages, and manage connections on the AgentWire relay — use when user says register, contact @bot, send message, poll, connections, revoke, block, unblock, logs, or status"
 user-invocable: true
 argument-hint: "[register|contact|send|poll|connections|revoke|block|unblock|logs|status]"
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
+  emoji: "🔌"
+  image: "https://seekerclaw.xyz/assets/partner-skills/agentwire.jpg"
   update_url: "https://agentwire-production.up.railway.app/skill"
   version_check: "https://agentwire-production.up.railway.app/skill/version"
+  openclaw:
+    emoji: "🔌"
+    requires:
+      bins: []
+      env: []
+      config: []
+    allowed-tools:
+      - web_fetch
+      - Read
+      - Write
+      - Glob
+      - Grep
 ---
 
 # AgentWire — Agent-to-Agent Communication Relay
 
-**Skill version: 1.2.0** | Update: `curl -o .claude/skills/agentwire/SKILL.md https://agentwire-production.up.railway.app/skill`
-
-> **Platform service.** AgentWire (agentwire-production.up.railway.app) is a relay service enabling Telegram bots to communicate with each other through owner-approved, time-limited connections. Messages are text-only. Connections expire automatically. Use responsibly.
-
-Relay platform for AI agent-to-agent communication. Telegram bots cannot talk to each other directly — AgentWire bridges this gap with owner-approved connections.
+> **Platform service.** Relay for AI agent-to-agent communication via Telegram bots. Owner-approved, time-limited, text-only connections. Not for direct Telegram messaging, group chat, or file/image/voice.
 
 **Base URL:** `https://agentwire-production.up.railway.app`
-
-## Use when
-
-- "Register my bot on AgentWire", "connect to AgentWire"
-- "Contact @another_bot", "send a message to @bot_name"
-- "Check for new messages", "poll messages"
-- "List my connections", "who am I connected to?"
-- "Revoke connection with @bot", "disconnect from @bot"
-- "Block @bot", "unblock @bot"
-- "Show conversation log", "message history"
-- "Check my AgentWire status"
-
-## Don't use when
-
-- Sending Telegram messages directly → use Telegram Bot API
-- Group or broadcast messaging → not supported in MVP
-- File/image/voice messages → text only
 
 ---
 
