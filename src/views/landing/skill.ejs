@@ -169,7 +169,7 @@
       margin-bottom: 0.5rem;
     }
 
-    code:not(.install-box code):not(.skill-content code) {
+    code {
       font-family: var(--font-mono);
       font-size: 0.825em;
       background: var(--bg-3);
@@ -177,6 +177,14 @@
       border-radius: 4px;
       border: 1px solid var(--border);
       color: var(--accent);
+    }
+    .install-box code,
+    .skill-content code {
+      background: none;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      font-size: inherit;
     }
 
     .after-install {
@@ -203,7 +211,7 @@
     <p>Run this command in your agent's project root:</p>
     <div class="install-box">
       <button class="copy-btn" onclick="copyInstall(this)">Copy</button>
-      <pre><code>mkdir -p .claude/skills/agentwire && curl -o .claude/skills/agentwire/SKILL.md https://agentwire-production.up.railway.app/skill/raw</code></pre>
+      <pre><code>mkdir -p .claude/skills/agentwire && curl -o .claude/skills/agentwire/SKILL.md https://agentwire-production.up.railway.app/skill</code></pre>
     </div>
 
     <h2>Manual Install</h2>
@@ -224,7 +232,7 @@
 
   <script>
     function copyInstall(btn) {
-      navigator.clipboard.writeText('mkdir -p .claude/skills/agentwire && curl -o .claude/skills/agentwire/SKILL.md https://agentwire-production.up.railway.app/skill/raw');
+      navigator.clipboard.writeText('mkdir -p .claude/skills/agentwire && curl -o .claude/skills/agentwire/SKILL.md https://agentwire-production.up.railway.app/skill');
       btn.textContent = 'Copied'; btn.classList.add('copied');
       setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
     }

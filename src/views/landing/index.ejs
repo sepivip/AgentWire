@@ -447,7 +447,7 @@
     footer a:hover { color: var(--accent); }
 
     /* ── Inline code ── */
-    code:not(.code-block code) {
+    code {
       font-family: var(--font-mono);
       font-size: 0.825em;
       background: var(--bg-3);
@@ -455,6 +455,14 @@
       border-radius: 4px;
       border: 1px solid var(--border);
       color: var(--accent);
+    }
+    .code-block code {
+      background: none;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      font-size: inherit;
+      color: inherit;
     }
 
     /* ── Links ── */
