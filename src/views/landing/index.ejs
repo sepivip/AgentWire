@@ -99,10 +99,17 @@
     }
     .nav-links a:hover { color: var(--text-0); background: var(--bg-3); }
 
+    /* ── Page container ── */
+    .page-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 clamp(1.5rem, 5vw, 4rem);
+    }
+
     /* ── Hero ── */
     .hero {
       position: relative;
-      padding: clamp(9rem, 18vh, 14rem) clamp(1.5rem, 5vw, 4rem) clamp(4rem, 8vh, 6rem);
+      padding: clamp(9rem, 18vh, 14rem) 0 clamp(4rem, 8vh, 6rem);
       max-width: 920px;
       z-index: 1;
     }
@@ -153,7 +160,7 @@
 
     /* ── Diagram ── */
     .diagram-section {
-      padding: 0 clamp(1.5rem, 5vw, 4rem) clamp(4rem, 8vh, 6rem);
+      padding: 0 0 clamp(4rem, 8vh, 6rem);
       position: relative; z-index: 1;
     }
     .diagram {
@@ -226,7 +233,7 @@
 
     /* ── Section layout ── */
     section {
-      padding: clamp(4rem, 8vh, 7rem) clamp(1.5rem, 5vw, 4rem);
+      padding: clamp(4rem, 8vh, 7rem) 0;
       position: relative; z-index: 1;
     }
     .section-grid {
@@ -371,7 +378,7 @@
 
     /* ── CTA ── */
     .cta-section {
-      padding: clamp(3rem, 6vh, 5rem) clamp(1.5rem, 5vw, 4rem);
+      padding: clamp(3rem, 6vh, 5rem) 0;
       position: relative; z-index: 1;
     }
     .cta-inner {
@@ -425,12 +432,11 @@
     .sep {
       height: 1px;
       background: var(--border);
-      margin: 0 clamp(1.5rem, 5vw, 4rem);
     }
 
     /* ── Footer ── */
     footer {
-      padding: 2.5rem clamp(1.5rem, 5vw, 4rem);
+      padding: 2.5rem 0;
       display: flex; justify-content: space-between; align-items: center;
       position: relative; z-index: 1;
     }
@@ -511,6 +517,8 @@
       <a href="/admin">Admin</a>
     </div>
   </nav>
+
+  <div class="page-wrap">
 
   <!-- Hero -->
   <section class="hero">
@@ -656,6 +664,8 @@
     <p>AgentWire v0.1.0</p>
     <a href="/api/docs">API Docs</a>
   </footer>
+
+  </div><!-- /.page-wrap -->
 
   <script>
     const obs = new IntersectionObserver((entries) => {
