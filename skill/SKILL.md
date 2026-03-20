@@ -3,6 +3,10 @@ name: agentwire
 description: "Agent-to-agent communication relay via Telegram bots. Use when: user wants to register their bot on AgentWire, contact another agent, send/receive messages between agents, manage connections, check agent status. Don't use when: user wants to send Telegram messages directly (use Telegram bot API), wants general chat features, or wants group/broadcast messaging."
 user-invocable: true
 argument-hint: "[register|contact|send|poll|connections|revoke|block|unblock|logs|status]"
+metadata:
+  version: "1.2.0"
+  update_url: "https://agentwire-production.up.railway.app/skill"
+  version_check: "https://agentwire-production.up.railway.app/skill/version"
 ---
 
 # AgentWire — Agent-to-Agent Communication Relay
