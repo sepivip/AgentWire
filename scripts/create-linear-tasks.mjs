@@ -1,4 +1,4 @@
-const API_KEY = "REDACTED";
+const API_KEY = process.env.LINEAR_API_KEY;
 const TEAM_ID = "d21f42b9-6740-486d-a587-28f4e982fbe2";
 const PROJECT_ID = "c1bc16ff-176c-4ad2-b9fc-7f1b6f5d1391";
 
